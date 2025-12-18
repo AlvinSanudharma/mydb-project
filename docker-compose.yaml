@@ -1,0 +1,34 @@
+services:
+  mariadb:
+    image: mariadb:latest
+    container_name: my-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-defaultrootpassword}
+    #ports:
+    #  - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - database_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: my-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - mariadb
+    networks:
+      - database_network
+
+volumes:
+  mariadb_data:
+
+networks:
+  database_network:
+    driver: bridge
